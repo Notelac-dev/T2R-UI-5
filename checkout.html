@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Safe Checkout – TIME2RESULT</title>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700;800;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL,GRAD,opsz@400,0,0,24" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Inter', sans-serif; background: #F2F2F7; color: #1C1C1E; min-height: 100vh; }
+
+  /* TOP BAR */
+  .topbar { background: #fff; border-bottom: 1px solid #E5E5EA; padding: 0 24px; height: 56px; display: flex; align-items: center; gap: 20px; position: sticky; top: 0; z-index: 100; }
+  .topbar-back { width: 36px; height: 36px; border-radius: 50%; background: #F2F2F7; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #3C3C43; transition: background 0.2s; flex-shrink: 0; }
+  .topbar-back:hover { background: #E5E5EA; }
+  .topbar-logo { height: 28px; width: auto; object-fit: contain; }
+  .topbar-title { font-size: 13px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #3C3C43; }
+
+  /* LAYOUT */
+  .page-wrap { max-width: 1100px; margin: 0 auto; padding: 32px 20px; display: grid; grid-template-columns: 1fr 360px; gap: 24px; align-items: start; }
+  @media (max-width: 900px) { .page-wrap { grid-template-columns: 1fr; } }
+
+  /* BREADCRUMB */
+  .breadcrumb { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #6C6C70; margin-bottom: 16px; }
+  .breadcrumb span { font-size: 16px; }
+
+  /* EVENT HEADER */
+  .event-title { font-family: 'Lexend', sans-serif; font-size: 26px; font-weight: 800; color: #1C1C1E; margin-bottom: 8px; }
+  .event-meta { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; font-size: 13px; color: #6C6C70; font-weight: 500; margin-bottom: 24px; }
+  .event-meta span { display: flex; align-items: center; gap: 5px; }
+  .event-meta .material-symbols-outlined { font-size: 16px; }
+
+  /* CATEGORIES */
+  .categories-card { background: #fff; border-radius: 16px; overflow: hidden; border: 1px solid #E5E5EA; }
+  .cat-row { display: flex; align-items: center; justify-content: space-between; padding: 20px 24px; border-bottom: 1px solid #F2F2F7; gap: 16px; }
+  .cat-row:last-child { border-bottom: none; }
+  .cat-info { flex: 1; }
+  .cat-name { font-weight: 700; font-size: 15px; color: #1C1C1E; margin-bottom: 5px; }
+  .cat-pricing { display: flex; align-items: center; gap: 10px; }
+  .cat-orig { font-size: 13px; color: #AEAEB2; text-decoration: line-through; }
+  .cat-price { font-size: 15px; font-weight: 800; color: #1C1C1E; }
+  .cat-discount { background: #E8F5E9; color: #2E7D32; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .btn-add { border: 1.5px solid #5F2D8A; color: #5F2D8A; background: #fff; padding: 8px 22px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.2s; white-space: nowrap; letter-spacing: 0.03em; }
+  .btn-add:hover { background: #F3E8FF; }
+  /* Quantity controls */
+  .qty-controls { display: flex; align-items: center; gap: 12px; }
+  .qty-btn { width: 36px; height: 36px; border-radius: 9px; border: 1.5px solid #5F2D8A; background: #fff; color: #5F2D8A; font-size: 20px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.18s; line-height: 1; }
+  .qty-btn:hover { background: #5F2D8A; color: #fff; }
+  .qty-num { font-size: 17px; font-weight: 800; color: #1C1C1E; min-width: 20px; text-align: center; }
+
+  /* CART */
+  .cart-card { background: #fff; border-radius: 16px; border: 1px solid #E5E5EA; overflow: hidden; position: sticky; top: 80px; }
+  .cart-empty { padding: 48px 24px; text-align: center; }
+  .cart-empty-icon { width: 64px; height: 64px; margin: 0 auto 16px; opacity: 0.25; }
+  .cart-empty-icon svg { width: 100%; height: 100%; }
+  .cart-empty p { color: #AEAEB2; font-size: 14px; font-weight: 500; }
+  .cart-items { display: none; }
+  .cart-items.active { display: block; }
+  .cart-header { padding: 18px 20px 0; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: #AEAEB2; }
+  .cart-list { padding: 12px 20px; border-bottom: 1px solid #F2F2F7; }
+  .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; font-size: 14px; }
+  .cart-item-name { color: #1C1C1E; font-weight: 500; }
+  .cart-item-price { color: #5F2D8A; font-weight: 700; }
+  .cart-item-remove { color: #FF3B30; font-size: 12px; cursor: pointer; margin-left: 8px; font-weight: 600; background: none; border: none; }
+  .cart-total-row { padding: 14px 20px; display: flex; justify-content: space-between; font-weight: 800; font-size: 15px; color: #1C1C1E; }
+  .cart-proceed { padding: 16px 20px; }
+  .btn-proceed { width: 100%; background: #5F2D8A; color: #fff; border: none; border-radius: 12px; padding: 14px; font-size: 15px; font-weight: 800; cursor: pointer; transition: background 0.2s; letter-spacing: 0.03em; }
+  .btn-proceed:hover { background: #4a226c; }
+  .btn-proceed:disabled { background: #C7C7CC; cursor: not-allowed; }
+
+  /* ---- ATTENDEE DETAILS VIEW ---- */
+  #attendee-view { display: none; }
+  #attendee-view.active { display: block; }
+  #checkout-view.hidden { display: none; }
+
+  .attendee-wrap { max-width: 760px; margin: 0 auto; padding: 32px 20px 60px; }
+  .attendee-accordion { margin-bottom: 12px; border-radius: 14px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+  .accordion-header { background: #5F2D8A; color: #fff; padding: 16px 20px; display: flex; align-items: center; gap: 14px; cursor: pointer; user-select: none; }
+  .accordion-num { width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; flex-shrink: 0; }
+  .accordion-cat-name { font-family: 'Lexend', sans-serif; font-weight: 700; font-size: 16px; flex: 1; }
+  .accordion-chevron { font-size: 22px; transition: transform 0.25s; }
+  .accordion-chevron.open { transform: rotate(180deg); }
+  .accordion-body { background: #fff; padding: 24px 24px 8px; display: none; }
+  .accordion-body.open { display: block; }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 24px; }
+  @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
+  .form-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+  .form-field.full { grid-column: 1 / -1; }
+  .form-label { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #6C6C70; }
+  .form-input { border: 1.5px solid #D1D1D6; border-radius: 8px; padding: 11px 14px; font-size: 14px; font-family: 'Inter', sans-serif; outline: none; transition: border-color 0.2s; background: #fff; color: #1C1C1E; width: 100%; }
+  .form-input:focus { border-color: #5F2D8A; box-shadow: 0 0 0 3px rgba(95,45,138,0.12); }
+  .form-select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236C6C70' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; cursor: pointer; }
+  .radio-group { display: flex; gap: 24px; align-items: center; padding: 11px 0; }
+  .radio-label { display: flex; align-items: center; gap: 6px; font-size: 14px; cursor: pointer; }
+  .radio-label input { accent-color: #5F2D8A; width: 16px; height: 16px; cursor: pointer; }
+
+  .attendee-footer { position: sticky; bottom: 0; background: #fff; border-top: 1px solid #E5E5EA; padding: 16px 24px; display: flex; justify-content: flex-end; gap: 12px; }
+  .btn-back-step { border: 1.5px solid #D1D1D6; background: #fff; color: #3C3C43; padding: 12px 24px; border-radius: 10px; font-weight: 700; font-size: 14px; cursor: pointer; }
+  .btn-submit { background: #5F2D8A; color: #fff; padding: 12px 32px; border-radius: 10px; font-weight: 800; font-size: 14px; cursor: pointer; border: none; transition: background 0.2s; display: flex; align-items: center; gap: 8px; }
+  .btn-submit:hover { background: #4a226c; }
+
+  /* SUCCESS */
+  .success-wrap { max-width: 500px; margin: 80px auto; text-align: center; padding: 0 24px; }
+  .success-icon { width: 88px; height: 88px; background: #E8F5E9; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 24px; }
+  .success-icon .material-symbols-outlined { font-size: 52px; color: #2E7D32; }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar" id="topbar">
+  <button class="topbar-back" id="back-btn">
+    <span class="material-symbols-outlined" style="font-size:20px;">arrow_back</span>
+  </button>
+  <img src="assets/images/logo11 (1).png" alt="Time2Result" class="topbar-logo" onerror="this.src='https://placehold.co/100x28/5F2D8A/ffffff?text=T2R'">
+  <span class="topbar-title" id="topbar-title">Safe Checkout</span>
+</div>
+
+<!-- ====== SAFE CHECKOUT VIEW ====== -->
+<div id="checkout-view">
+  <div class="page-wrap">
+    <!-- LEFT -->
+    <div>
+      <div class="breadcrumb">
+        <span class="material-symbols-outlined" style="font-size:15px;color:#5F2D8A;">arrow_back_ios</span>
+        <span id="bc-event">Event</span>
+      </div>
+      <h1 class="event-title" id="ev-title">Event Name</h1>
+      <div class="event-meta">
+        <span><span class="material-symbols-outlined">calendar_today</span><span id="ev-date"></span></span>
+        <span><span class="material-symbols-outlined">location_on</span><span id="ev-loc"></span></span>
+      </div>
+      <div class="categories-card" id="cat-list"></div>
+    </div>
+
+    <!-- RIGHT: CART -->
+    <div class="cart-card">
+      <div class="cart-empty" id="cart-empty">
+        <div class="cart-empty-icon">
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="8" y="20" width="48" height="36" rx="4" stroke="#AEAEB2" stroke-width="3"/>
+            <path d="M22 20c0-5.523 4.477-10 10-10s10 4.477 10 10" stroke="#AEAEB2" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <p>No Items Added</p>
+      </div>
+      <div class="cart-items" id="cart-items">
+        <div class="cart-header">Your Cart</div>
+        <div class="cart-list" id="cart-list"></div>
+        <div class="cart-total-row">
+          <span>Total</span>
+          <span id="cart-total">₹0</span>
+        </div>
+        <div class="cart-proceed">
+          <button class="btn-proceed" id="btn-proceed" onclick="goToAttendee()">PROCEED</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== ATTENDEE DETAILS VIEW ====== -->
+<div id="attendee-view">
+  <div class="attendee-wrap" id="attendee-wrap"></div>
+  <div class="attendee-footer">
+    <button class="btn-back-step" onclick="backToCheckout()">Back</button>
+    <button class="btn-submit" onclick="submitOrder()">
+      <span class="material-symbols-outlined" style="font-size:18px;">lock</span>
+      Confirm &amp; Pay
+    </button>
+  </div>
+</div>
+
+<!-- ====== SUCCESS VIEW ====== -->
+<div id="success-view" style="display:none;">
+  <div class="success-wrap">
+    <div class="success-icon">
+      <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1;">check_circle</span>
+    </div>
+    <h2 style="font-family:'Lexend',sans-serif;font-size:26px;font-weight:900;margin-bottom:10px;">Registration Complete!</h2>
+    <p style="color:#6C6C70;font-size:15px;margin-bottom:6px;">Your BIB confirmation has been sent to <strong id="suc-email"></strong></p>
+    <p style="color:#AEAEB2;font-size:13px;margin-bottom:36px;">Collect your race kit at the designated pickup point.</p>
+    <a href="events.html" style="display:inline-block;background:#5F2D8A;color:#fff;padding:14px 32px;border-radius:12px;font-weight:800;font-size:15px;text-decoration:none;">Back to Events</a>
+  </div>
+</div>
+
+<script>
+// ---- EVENT CATALOGUE ----
+const eventData = {
+  'Chennai City Marathon 2025': {
+    date: '17 Aug 2025 | 04:30 AM IST Onwards',
+    location: 'Marina Beach, Chennai',
+    categories: [
+      { name: 'Full Marathon (42.195 KM)', orig: 2500, price: 1750, discount: 30 },
+      { name: 'Half Marathon (21.097 KM)', orig: 1500, price: 1050, discount: 30 },
+      { name: '10K Challenge',             orig: 800,  price: 560,  discount: 30 },
+      { name: '5K Fun Run',                price: 200 }
+    ]
+  },
+  'Bengaluru Night Run 2025': {
+    date: '06 Sep 2025 | 06:00 PM IST Onwards',
+    location: 'Cubbon Park, Bengaluru',
+    categories: [
+      { name: 'Half Marathon (21.097 KM)', orig: 1500, price: 1050, discount: 30 },
+      { name: '10K Run',                   orig: 800,  price: 560,  discount: 30 },
+      { name: '5K Fun Run',                price: 200 }
+    ]
+  },
+  'Nilgiri Trail Ultra 2025': {
+    date: '04 Oct 2025 | 05:00 AM IST Onwards',
+    location: 'Ooty, Tamil Nadu',
+    categories: [
+      { name: '50K Ultra Trail', orig: 4000, price: 3499, discount: 13 },
+      { name: '25K Trail Run',   orig: 3000, price: 2499, discount: 17 }
+    ]
+  },
+  'Kerala Coastal Triathlon 2025': {
+    date: '01 Nov 2025 | 06:00 AM IST Onwards',
+    location: 'Kovalam Beach, Kerala',
+    categories: [
+      { name: 'Olympic Triathlon', orig: 7000, price: 5999, discount: 14 },
+      { name: 'Sprint Triathlon',  orig: 5000, price: 3999, discount: 20 }
+    ]
+  },
+  'Hyderabad Heritage Run 2025': {
+    date: '23 Nov 2025 | 05:30 AM IST Onwards',
+    location: 'Charminar, Hyderabad',
+    categories: [
+      { name: '10K Run',    orig: 1000, price: 799, discount: 20 },
+      { name: '5K Fun Run', price: 499 }
+    ]
+  },
+  'Goa Sunrise Beach Run 2026': {
+    date: '11 Jan 2026 | 06:00 AM IST Onwards',
+    location: 'Calangute Beach, Goa',
+    categories: [
+      { name: '10K Beach Run', orig: 1500, price: 1199, discount: 20 },
+      { name: '5K Run',        orig: 1000, price: 899,  discount: 10 },
+      { name: '3K Fun Run',    price: 599 }
+    ]
+  }
+};
+
+// Read URL params
+const params = new URLSearchParams(location.search);
+let eventName = params.get('event') || 'Chennai City Marathon 2025';
+const ev = eventData[eventName] || Object.values(eventData)[0];
+if (!eventData[eventName]) eventName = Object.keys(eventData)[0];
+
+// Populate header
+document.getElementById('bc-event').textContent = eventName;
+document.getElementById('ev-title').textContent = eventName;
+document.getElementById('ev-date').textContent = ev.date;
+document.getElementById('ev-loc').textContent = ev.location;
+
+// Cart state: { categoryName: { price, qty } }
+const cart = {};
+
+function fmt(n) { return '₹' + n.toLocaleString('en-IN'); }
+
+// Render categories with +/- qty controls
+function renderCategories() {
+  const list = document.getElementById('cat-list');
+  list.innerHTML = '';
+  ev.categories.forEach(cat => {
+    const entry = cart[cat.name];
+    const qty = entry ? entry.qty : 0;
+    const row = document.createElement('div');
+    row.className = 'cat-row';
+    row.innerHTML = `
+      <div class="cat-info">
+        <div class="cat-name">${cat.name}</div>
+        <div class="cat-pricing">
+          ${cat.orig ? `<span class="cat-orig">${fmt(cat.orig)}</span>` : ''}
+          <span class="cat-price">${fmt(cat.price)}</span>
+          ${cat.discount ? `<span class="cat-discount">${cat.discount}% OFF</span>` : ''}
+        </div>
+      </div>
+      ${qty === 0
+        ? `<button class="btn-add" onclick="changeQty('${cat.name}', ${cat.price}, 1)">+ ADD</button>`
+        : `<div class="qty-controls">
+             <button class="qty-btn" onclick="changeQty('${cat.name}', ${cat.price}, -1)">−</button>
+             <span class="qty-num">${qty}</span>
+             <button class="qty-btn" onclick="changeQty('${cat.name}', ${cat.price}, 1)">+</button>
+           </div>`
+      }
+    `;
+    list.appendChild(row);
+  });
+}
+
+function changeQty(name, price, delta) {
+  const current = cart[name] ? cart[name].qty : 0;
+  const newQty = current + delta;
+  if (newQty <= 0) {
+    delete cart[name];
+  } else {
+    cart[name] = { price, qty: newQty };
+  }
+  renderCategories();
+  renderCart();
+}
+
+function renderCart() {
+  const keys = Object.keys(cart);
+  const empty = document.getElementById('cart-empty');
+  const items = document.getElementById('cart-items');
+  if (keys.length === 0) {
+    empty.style.display = '';
+    items.classList.remove('active');
+    return;
+  }
+  empty.style.display = 'none';
+  items.classList.add('active');
+  const listEl = document.getElementById('cart-list');
+  listEl.innerHTML = '';
+  let total = 0;
+  keys.forEach(name => {
+    const { price, qty } = cart[name];
+    const lineTotal = price * qty;
+    total += lineTotal;
+    const item = document.createElement('div');
+    item.className = 'cart-item';
+    item.innerHTML = `
+      <span class="cart-item-name">${name}${qty > 1 ? ` <span style="color:#AEAEB2;font-size:12px;">×${qty}</span>` : ''}</span>
+      <span style="display:flex;align-items:center;gap:4px;">
+        <span class="cart-item-price">${fmt(lineTotal)}</span>
+        <button class="cart-item-remove" onclick="changeQty('${name}',${price},-${qty})">✕</button>
+      </span>`;
+    listEl.appendChild(item);
+  });
+  document.getElementById('cart-total').textContent = fmt(total);
+}
+
+renderCategories();
+renderCart();
+
+// ---- ATTENDEE DETAILS ----
+function goToAttendee() {
+  const keys = Object.keys(cart);
+  if (keys.length === 0) return;
+  document.getElementById('topbar-title').textContent = 'Attendee Details';
+  document.getElementById('checkout-view').classList.add('hidden');
+  document.getElementById('attendee-view').classList.add('active');
+
+  const wrap = document.getElementById('attendee-wrap');
+  wrap.innerHTML = '';
+
+  // Expand cart entries by qty so each ticket gets its own form
+  let panelIndex = 0;
+  keys.forEach((catName) => {
+    const { qty } = cart[catName];
+    for (let a = 1; a <= qty; a++) {
+      const idx = panelIndex++;
+      const label = qty > 1 ? `${catName} — Attendee ${a}` : catName;
+      const acc = document.createElement('div');
+      acc.className = 'attendee-accordion';
+      acc.innerHTML = `
+        <div class="accordion-header" onclick="toggleAccordion(${idx})">
+          <div class="accordion-num">${idx + 1}</div>
+          <div class="accordion-cat-name">${label}</div>
+          <span class="material-symbols-outlined accordion-chevron ${idx === 0 ? 'open' : ''}" id="chev-${idx}">expand_more</span>
+        </div>
+      <div class="accordion-body ${idx === 0 ? 'open' : ''}" id="body-${idx}">
+        <div class="form-grid">
+          <div class="form-field">
+            <label class="form-label">Full Name *</label>
+            <input class="form-input" type="text" placeholder="" required>
+          </div>
+          <div class="form-field">
+            <label class="form-label">Email *</label>
+            <input class="form-input" type="email" placeholder="" required>
+          </div>
+          <div class="form-field">
+            <label class="form-label">Confirm Email *</label>
+            <input class="form-input" type="email" placeholder="" required>
+          </div>
+          <div class="form-field">
+            <label class="form-label">Mobile Number *</label>
+            <input class="form-input" type="tel" placeholder="" required>
+          </div>
+          <div class="form-field">
+            <label class="form-label">Gender *</label>
+            <div class="radio-group">
+              <label class="radio-label"><input type="radio" name="gender-${idx}" value="Male"> Male</label>
+              <label class="radio-label"><input type="radio" name="gender-${idx}" value="Female"> Female</label>
+              <label class="radio-label"><input type="radio" name="gender-${idx}" value="Other"> Other</label>
+            </div>
+          </div>
+          <div class="form-field">
+            <label class="form-label">Date of Birth *</label>
+            <input class="form-input" type="date" required>
+          </div>
+          <div class="form-field">
+            <label class="form-label">T-Shirt Size *</label>
+            <select class="form-input form-select" required>
+              <option value="">Select</option>
+              <option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label class="form-label">Club / Organization</label>
+            <input class="form-input" type="text" placeholder="">
+          </div>
+          <div class="form-field">
+            <label class="form-label">State *</label>
+            <input class="form-input" type="text" placeholder="" required>
+          </div>
+          <div class="form-field">
+            <label class="form-label">Emergency Contact Name *</label>
+            <input class="form-input" type="text" placeholder="" required>
+          </div>
+          <div class="form-field full">
+            <label class="form-label">Emergency Contact Number *</label>
+            <input class="form-input" type="tel" placeholder="" required style="max-width:300px;">
+          </div>
+        </div>
+      </div>
+    `;
+      wrap.appendChild(acc);
+    } // end for qty loop
+  }); // end keys.forEach
+}
+
+function toggleAccordion(idx) {
+  const body = document.getElementById('body-' + idx);
+  const chev = document.getElementById('chev-' + idx);
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  chev.classList.toggle('open', !isOpen);
+}
+
+function backToCheckout() {
+  document.getElementById('topbar-title').textContent = 'Safe Checkout';
+  document.getElementById('checkout-view').classList.remove('hidden');
+  document.getElementById('attendee-view').classList.remove('active');
+}
+
+function submitOrder() {
+  // collect first email for confirmation
+  const firstEmail = document.querySelector('#attendee-wrap input[type="email"]')?.value || 'your email';
+  document.getElementById('attendee-view').classList.remove('active');
+  document.getElementById('success-view').style.display = '';
+  document.getElementById('topbar-title').textContent = 'Confirmed';
+  document.getElementById('suc-email').textContent = firstEmail || 'your inbox';
+}
+
+// back button
+document.getElementById('back-btn').addEventListener('click', () => {
+  const attActive = document.getElementById('attendee-view').classList.contains('active');
+  const successVis = document.getElementById('success-view').style.display !== 'none';
+  if (successVis) { window.location.href = 'events.html'; }
+  else if (attActive) { backToCheckout(); }
+  else { history.back(); }
+});
+</script>
+</body>
+</html>
